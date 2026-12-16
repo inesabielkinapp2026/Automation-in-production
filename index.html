@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Математична логіка в автоматизації виробництва</title>
+<meta name="claude:search" content="Інтерактивний навчальний сайт українською про булеву алгебру, таблиці істинності та логіку ПЛК. Містить робота-гіда, симулятор міні-заводу з конвеєром, тест і сертифікат. Стиль: футуристична блакитна фабрика, схожа на сайти-тренажери з електроніки.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap">
+<style>
+:root{--bg1:#0A1F44;--bg2:#1565C0;--card:rgba(255,255,255,.09);--tx:#fff;--mut:#B3E5FC;--ac:#00E5FF;--ok:#00E676;--bad:#FF5252;--bd:rgba(79,195,247,.35);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg1:#E3F4FF;--bg2:#B3E5FC;--card:rgba(255,255,255,.7);--tx:#0A1F44;--mut:#1565C0;--ac:#0277BD;--bd:rgba(21,101,192,.3)}}
+:root[data-theme="light"]{--bg1:#E3F4FF;--bg2:#B3E5FC;--card:rgba(255,255,255,.7);--tx:#0A1F44;--mut:#1565C0;--ac:#0277BD;--bd:rgba(21,101,192,.3)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;color:var(--tx);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:40px 40px;opacity:.25;z-index:-1;animation:grid 20s linear infinite}
+@keyframes grid{to{background-position:40px 40px}}
+h1,h2,h3{font-family:'Exo 2',sans-serif;margin:.3em 0}
+code,.mono{font-family:'JetBrains Mono',monospace}
+#prog{position:fixed;top:0;left:0;height:4px;width:0;background:var(--ac);z-index:30;box-shadow:0 0 10px var(--ac)}
+nav{position:fixed;top:4px;left:0;right:0;z-index:20;display:flex;gap:6px;align-items:center;padding:8px 14px;background:var(--card);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);overflow-x:auto;white-space:nowrap}
+nav a{color:var(--tx);text-decoration:none;padding:4px 10px;border-radius:14px;font-size:14px}nav a:hover,nav a:focus{background:var(--bd)}
+nav b{font-family:'Exo 2';color:var(--ac);margin-right:6px}
+button{font:inherit;cursor:pointer;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;position:relative;overflow:hidden}
+button:hover,button:focus-visible{box-shadow:0 0 14px var(--ac);outline:none}
+.pri{background:var(--ac);color:#04183a;font-weight:700}
+section{max-width:1000px;margin:0 auto;padding:80px 16px 30px}
+.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.rv{opacity:0;transform:translateY(30px);transition:.7s}.rv.on{opacity:1;transform:none}
+#hero{min-height:100vh;display:grid;gap:20px;align-items:center;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+#hero h1{font-size:clamp(28px,5vw,48px);color:var(--ac)}.cur::after{content:"▍";animation:bl 1s infinite}@keyframes bl{50%{opacity:0}}
+.stats{display:flex;gap:24px;margin-top:18px}.stats b{font:700 32px 'Exo 2';display:block;color:var(--ac)}
+.sw{display:inline-flex;align-items:center;gap:6px;margin:4px}
+.tog{min-width:54px;font-family:'JetBrains Mono'}.tog.on,.led.on{background:var(--ok);color:#04183a;box-shadow:0 0 14px var(--ok)}
+.led{display:inline-block;min-width:42px;text-align:center;padding:4px 10px;border-radius:8px;background:var(--bad);color:#fff;font-family:'JetBrains Mono';font-weight:700;margin:3px}
+table{border-collapse:collapse;font-family:'JetBrains Mono';margin:10px 0}td,th{border:1px solid var(--bd);padding:4px 12px;text-align:center}
+td.t{color:var(--ok)}td.f{color:var(--bad)}
+input[type=text]{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-family:'JetBrains Mono'}
+.belt{stroke:var(--mut);stroke-width:6;stroke-dasharray:14 10}.run .belt{animation:mv .6s linear infinite}@keyframes mv{to{stroke-dashoffset:-24}}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}.opt.ok{background:var(--ok);color:#04183a}.opt.no{background:var(--bad)}
+#guide{position:fixed;right:10px;bottom:10px;z-index:25;display:flex;align-items:flex-end;gap:6px;max-width:300px;pointer-events:none}
+#bub{background:#fff;color:#0A1F44;padding:8px 12px;border-radius:14px 14px 2px 14px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#up{position:fixed;left:10px;bottom:10px;z-index:25}
+select{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:4px}option{color:#0A1F44}
+.pw{stroke-dasharray:6 6;animation:mv .5s linear infinite}
+.kg{display:grid;grid-template-columns:auto repeat(4,56px);gap:4px;align-items:center;justify-content:start;font-family:'JetBrains Mono'}
+.kc{height:56px;padding:0;font:700 20px 'JetBrains Mono'}
+.gear{animation:rot 8s linear infinite;transform-origin:center;transform-box:fill-box}@keyframes rot{to{transform:rotate(360deg)}}
+.arm{transition:transform .4s;transform-origin:50% 0}
+#cert{background:#fff;color:#0A1F44;border-radius:12px;padding:10px;display:none}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<nav aria-label="Навігація">
+<b>⚙ ЛогікаЗавод</b><a href="#intro">Вступ</a><a href="#history">Історія</a><a href="#usage">Застосування</a><a href="#bool">Булева алгебра</a><a href="#table">Таблиця істинності</a><a href="#karnaugh">Карта Карно</a><a href="#circuit">Схеми</a><a href="#plc">Ladder</a><a href="#plant">Міні-завод</a><a href="#quiz">Тест</a><a href="#gloss">Глосарій</a>
+<button id="theme" aria-label="Перемкнути тему" style="margin-left:auto">◐</button>
+</nav>
+
+<section id="hero">
+ <div>
+  <h1 id="typed" class="cur" aria-label="Математична логіка в автоматизації виробництва"></h1>
+  <p>Як 0 і 1 керують конвеєрами, роботами та системами безпеки. Вивчай через інтерактивні вправи.</p>
+  <a href="#intro"><button class="pri">Почати навчання</button></a>
+  <div class="stats"><div><b data-n="7">0</b>тем</div><div><b data-n="10">0</b>інтерактивів</div><div><b data-n="12">0</b>термінів</div></div>
+ </div>
+ <svg id="hero-robot" viewBox="0 0 240 280" role="img" aria-label="Робот стежить за курсором"></svg>
+</section>
+
+<section id="intro">
+ <h2 class="rv">Вступ: навіщо логіка заводу</h2>
+ <div class="grid">
+  <div class="card rv"><h3>Що це</h3><p>Математична логіка описує умови через істину (1) і хибу (0). Кожне рішення автоматики — «якщо датчик бачить деталь І немає аварії, то запустити двигун» — це логічна формула.</p></div>
+  <div class="card rv"><h3>Де застосовують</h3><p>ПЛК на автомобільному заводі, фасувальні лінії, склади, блокування прес-форм, ланцюги аварійної зупинки.</p></div>
+  <div class="card rv"><h3>Коротка історія</h3><p>1854 — Джордж Буль, алгебра логіки. 1937 — Клод Шеннон: булева алгебра для релейних схем. 1968 — перший ПЛК Modicon 084 для General Motors.</p></div>
+ </div>
+</section>
+
+<section id="history">
+ <h2 class="rv">Історія: від Аристотеля до ПЛК</h2>
+ <div class="grid">
+  <div class="card rv"><b style="color:var(--ac)">IV ст. до н. е.</b><br>Аристотель описує силогізми — перші правила коректного висновку.</div>
+  <div class="card rv"><b style="color:var(--ac)">1847–1854</b><br>Джордж Буль створює алгебру логіки («Закони мислення»): істина й хиба як 1 і 0. Тоді ж Огастес де Морган формулює свої закони.</div>
+  <div class="card rv"><b style="color:var(--ac)">1879</b><br>Готтлоб Фреге вводить предикати й квантори — основу сучасної формальної логіки.</div>
+  <div class="card rv"><b style="color:var(--ac)">1935–1938</b><br>Віктор Шестаков і Клод Шеннон (незалежно) показують: релейні схеми описуються булевою алгеброю. Магістерська робота Шеннона 1937 року стала основою цифрової техніки.</div>
+  <div class="card rv"><b style="color:var(--ac)">1953</b><br>Моріс Карно пропонує карти для мінімізації логічних функцій (Едвард Вейч — схожу діаграму роком раніше).</div>
+  <div class="card rv"><b style="color:var(--ac)">1968–1969</b><br>General Motors шукає заміну тисячам реле в шафах керування. Відповідь — Modicon 084, перший ПЛК (Дік Морлі).</div>
+  <div class="card rv"><b style="color:var(--ac)">1979</b><br>Modicon випускає протокол Modbus: контролери починають «розмовляти» між собою.</div>
+  <div class="card rv"><b style="color:var(--ac)">1993</b><br>Стандарт IEC 61131-3 визначає мови ПЛК: Ladder (LD), FBD, ST, IL, SFC.</div>
+  <div class="card rv"><b style="color:var(--ac)">2011 →</b><br>Термін «Індустрія 4.0»: датчики, мережі, цифрові двійники й логіка, що працює на всьому підприємстві.</div>
+ </div>
+</section>
+
+<section id="usage">
+ <h2 class="rv">Де логіка працює на виробництві</h2>
+ <div class="grid">
+  <div class="card rv"><h3>Автомобільний завод</h3><p>Робот зварює кузов, лише коли деталь на місці, а кондуктор закритий.</p><p class="mono">Зварка = Деталь ∧ Кондуктор ∧ ¬Аварія</p></div>
+  <div class="card rv"><h3>Фасувальна лінія</h3><p>Упаковку відбраковують, якщо вага не в нормі або немає кришки.</p><p class="mono">Відбраковка = ¬(Вага_ок ∧ Кришка)</p></div>
+  <div class="card rv"><h3>Склад і AGV</h3><p>Ворота відкриваються для візка лише тоді, коли в зоні немає людей.</p><p class="mono">Ворота = Візок ∧ ¬Людина</p></div>
+  <div class="card rv"><h3>Прес із дворучним керуванням</h3><p>Хід можливий, лише якщо обидві руки на кнопках, а світлова завіса ціла.</p><p class="mono">Хід = Ліва ∧ Права ∧ ¬Завіса_порушена</p></div>
+  <div class="card rv"><h3>Бак із рідиною</h3><p>Насос стартує за низьким рівнем, самоутримується і вимикається за верхнім.</p><p class="mono">Насос = (Рівень_низ ∨ Насос) ∧ ¬Рівень_верх</p></div>
+  <div class="card rv"><h3>Пакування</h3><p>Етикетку клеять на коробку, на якій її ще немає.</p><p class="mono">Етикетка = Коробка ∧ ¬Є_етикетка</p></div>
+ </div>
+ <div class="card rv"><h3>Чому кнопка аварії — «нормально замкнена»</h3><p>У схемах безпеки Аварія подається як ¬Аварія через контакт, що в нормі замкнений. Тоді обрив дроту поводиться так само, як натискання кнопки: лінія зупиняється. Несправність веде до безпечного стану (принцип fail-safe).</p></div>
+</section>
+
+<section id="bool">
+ <h2 class="rv">Булева алгебра: перемикай і дивись</h2>
+ <div class="card rv">
+  <p>Аналогія: A = кнопка «Старт», B = датчик «Деталь є». Натискай перемикачі.</p>
+  <span class="sw">A <button class="tog" data-v="a" aria-pressed="false">0</button></span>
+  <span class="sw">B <button class="tog" data-v="b" aria-pressed="false">0</button></span>
+  <div id="ops" style="margin-top:10px"></div>
+  <p><b>Закони:</b> де Моргана: ¬(A ∧ B) = ¬A ∨ ¬B; поглинання: A ∨ (A ∧ B) = A; дистрибутивність: A ∧ (B ∨ C) = (A ∧ B) ∨ (A ∧ C). Перевір їх у генераторі нижче.</p>
+ </div>
+</section>
+
+<section id="table">
+ <h2 class="rv">Генератор таблиці істинності</h2>
+ <div class="card rv">
+  <p>Введи формулу зі змінними a, b, c, d (до 4) або встав знаки кнопками: ¬ заперечення, ∧ кон’юнкція, ∨ диз’юнкція, ⊕ виключна диз’юнкція, → імплікація, ↔ еквівалентність. Приклад — закон де Моргана (вихід усюди 1 = тотожна істина).</p>
+  <input type="text" id="fx" value="¬(a ∧ b) ↔ (¬a ∨ ¬b)" aria-label="Формула">
+  <div class="ins" data-for="fx" style="margin-top:6px"><button>¬</button> <button>∧</button> <button>∨</button> <button>⊕</button> <button>→</button> <button>↔</button> <button>(</button> <button>)</button> <button>a</button> <button>b</button> <button>c</button> <button>d</button></div>
+  <p><button class="pri" id="gen">Побудувати</button></p>
+  <div id="tt" style="overflow-x:auto"></div><p id="sdnf" class="mono"></p>
+ </div>
+</section>
+
+<section id="karnaugh">
+ <h2 class="rv">Карта Карно: мінімізація</h2>
+ <div class="card rv">
+  <p>Клікай по клітинках, щоб увімкнути або вимкнути комбінацію: у клітинці записано, якій комбінації змінних вона відповідає (p — змінна, ¬p — її заперечення). Програма знаходить найбільші групи з 1 (розмір 1, 2, 4, 8 або 16; сусідні краї карти теж склеюються) і записує мінімальну формулу. Змінні: p, q, r, w. Зелена клітинка — комбінація дає істину (1), сіра — хибу (0).</p>
+  <p>Кількість змінних: <select id="kn" aria-label="Кількість змінних"><option value="2">2 (p, q)</option><option value="3">3 (p, q, r)</option><option value="4" selected>4 (p, q, r, w)</option></select></p>
+  <div id="kgrid" class="kg"></div>
+  <p><button id="kclr">Очистити</button> <button id="kex">Приклад</button> <button id="kall">Усі 1</button></p>
+  <p id="kres" class="mono" style="font-size:18px"></p><div id="kleg"></div>
+ </div>
+</section>
+
+<section id="circuit">
+ <h2 class="rv">Конструктор логічних схем</h2>
+ <div class="card rv">
+  <p>Натискай «+ Вентиль», обирай тип (∧, ∨, ¬, ⊕, І-НЕ, АБО-НЕ) і з’єднуй входи з A, B, C або з виходами попередніх вентилів. Перемикай входи й дивись імпульси на лініях. Вихід схеми — останній вентиль.</p>
+  <span class="sw">A <button class="tog" data-c="A">0</button></span><span class="sw">B <button class="tog" data-c="B">0</button></span><span class="sw">C <button class="tog" data-c="C">0</button></span> Вихід: <span id="cy" class="led">0</span>
+  <div style="overflow-x:auto"><svg id="csvg" role="img" aria-label="Схема" style="width:100%;min-width:420px"></svg></div>
+  <div id="crows"></div>
+  <p><button class="pri" id="cadd">+ Вентиль</button> <button id="cdel">Видалити останній</button></p>
+  <div id="ctab" style="overflow-x:auto"></div>
+ </div>
+</section>
+
+<section id="plant">
+ <h2 class="rv">Міні-завод</h2>
+ <div class="card rv">
+  <div class="card" style="margin-top:0"><h3>Як користуватися заводом</h3><ol style="margin:0;padding-left:20px"><li>Прочитай завдання нижче: воно каже, коли має працювати двигун (або робот).</li><li>Натискай кнопки-датчики (0 = вимкнено, 1 = увімкнено) — так ти імітуєш стан заводу.</li><li>У полі «Вихід =» запиши умову з назв датчиків і знаків: ¬ (НЕ), ∧ (І), ∨ (АБО), ⊕ (виключне АБО), → (якщо…то), ↔ (рівнозначно). Кнопки під полем вставляють їх за тебе.</li><li>Коли умова істинна, лампа стає зеленою, стрічка їде, деталь рухається, робот працює.</li><li>Натисни «Перевірити рішення» — програма перевірить умову для всіх комбінацій датчиків. Стрілки ‹ › перемикають завдання.</li></ol><p style="margin:8px 0 0">Приклад запису: <code>Старт ∧ Деталь</code></p></div>
+  <h3 id="tt-title"></h3><p id="tt-desc"></p>
+  <svg id="plantsvg" viewBox="0 0 520 190" style="width:100%;max-height:220px" role="img" aria-label="Конвеєр з роботом">
+   <rect x="20" y="140" width="400" height="16" rx="8" fill="#1565C0"/>
+   <line class="belt" x1="30" y1="148" x2="410" y2="148"/>
+   <g id="part"><rect x="60" y="112" width="30" height="28" rx="4" fill="#4FC3F7"/></g>
+   <g class="gear"><circle cx="40" cy="170" r="12" fill="none" stroke="#00E5FF" stroke-width="4" stroke-dasharray="5 3"/></g>
+   <g transform="translate(440,20)"><rect x="0" y="100" width="60" height="20" rx="4" fill="#2196F3"/><g class="arm" id="arm"><rect x="26" y="0" width="10" height="100" rx="5" fill="#4FC3F7"/><rect x="14" y="-4" width="34" height="10" fill="#00E5FF"/></g></g>
+   <circle id="mled" cx="480" cy="24" r="0" fill="#00E676"/>
+   <text x="20" y="30" fill="#B3E5FC" font-family="JetBrains Mono" font-size="14" id="state">СТОП</text>
+  </svg>
+  <div id="sws"></div>
+  <p>Вихід (двигун / робот) = <input type="text" id="expr" aria-label="Логічна умова" style="width:min(100%,420px)"></p>
+  <div class="ins" id="insf" data-for="expr"></div>
+  <p><span id="mled2" class="led">0</span> <button class="pri" id="chk">Перевірити рішення</button> <span id="res"></span></p>
+  <p><button id="prevT">‹</button> <button id="nextT">›</button></p>
+ </div>
+</section>
+
+<section id="plc">
+ <h2 class="rv">ПЛК: релейно-контактна схема (Ladder)</h2>
+ <div class="card rv">
+  <p>Ladder (LD) читається зліва направо: ліва шина — «живлення», права — «земля». Контакт пропускає струм, коли він замкнений; котушка вмикається, якщо до неї дійшов струм. Лінія стає зеленою там, де є струм. Раніше схему збирали з реле, у ПЛК ту саму логіку виконує програма, і змінити її можна без перепаювання.</p>
+  <svg id="lad" viewBox="0 0 600 150" style="width:100%;max-width:640px" role="img" aria-label="Ladder-схема"></svg>
+  <p><button id="lstart">Старт (тримай)</button> <button class="tog" id="lstop">Стоп: 0</button> <button class="tog" id="lal">Аварія: 0</button></p>
+  <p><label><input type="checkbox" id="lself" checked> Самоутримання (контакт «Двигун» паралельно зі «Старт»)</label><br><label><input type="checkbox" id="lblk" checked> Блокування аварією (контакт ¬Аварія в ланцюгу)</label></p>
+  <p>Двигун: <span id="lm" class="led">ВИМК</span></p>
+  <p>Спробуй: натисни й відпусти «Старт» — із самоутриманням двигун лишається увімкненим, без нього зупиняється. Увімкни «Стоп» або «Аварію» — ланцюг розривається. Формула: Двигун = (Старт ∨ Двигун) ∧ ¬Стоп ∧ ¬Аварія.</p>
+ </div>
+</section>
+
+<section id="quiz">
+ <h2 class="rv">Практикум і тест</h2>
+ <div class="card rv" id="qbox"></div>
+ <div class="card" id="cert"></div>
+</section>
+
+<section id="gloss">
+ <h2 class="rv">Глосарій</h2>
+ <input type="text" id="gs" placeholder="Пошук терміна…" aria-label="Пошук" style="font-family:Inter">
+ <div id="gl" class="grid" style="margin-top:12px"></div>
+ <p style="margin-top:30px;opacity:.8">Ресурси: IEC 61131-3 (мови ПЛК), документація виробників ПЛК. © Навчальний проєкт.</p>
+</section>
+
+<div id="guide" aria-live="polite"><div id="bub">Привіт! Я Логі — твій гід. 👋</div><svg id="guide-robot" viewBox="0 0 240 280" width="90" height="105" aria-hidden="true"></svg></div>
+<button id="up" aria-label="Нагору" onclick="scrollTo({top:0})">↑</button>
+
+<script>
+// ---------- Робот (SVG), використовується двічі ----------
+const robot = `<g><line x1="120" y1="20" x2="120" y2="48" stroke="#4FC3F7" stroke-width="5"/><circle cx="120" cy="16" r="8" fill="#00E5FF"><animate attributeName="opacity" values="1;.3;1" dur="1.4s" repeatCount="indefinite"/></circle>
+<rect x="55" y="48" width="130" height="100" rx="30" fill="#B3E5FC" stroke="#2196F3" stroke-width="4"/>
+<rect x="70" y="68" width="100" height="50" rx="22" fill="#0A1F44"/>
+<g class="eye"><circle cx="97" cy="93" r="14" fill="#fff"/><circle class="pu" cx="97" cy="93" r="7" fill="#00E5FF"/></g>
+<g class="eye"><circle cx="143" cy="93" r="14" fill="#fff"/><circle class="pu" cx="143" cy="93" r="7" fill="#00E5FF"/></g>
+<path class="mouth" d="M105 133 Q120 143 135 133" stroke="#1565C0" stroke-width="4" fill="none" stroke-linecap="round"/>
+<rect x="70" y="155" width="100" height="90" rx="20" fill="#2196F3" stroke="#1565C0" stroke-width="4"/>
+<circle cx="120" cy="200" r="16" fill="#0A1F44"/><circle cx="120" cy="200" r="7" fill="#00E5FF"><animate attributeName="r" values="5;8;5" dur="2s" repeatCount="indefinite"/></circle>
+<rect x="30" y="165" width="34" height="14" rx="7" fill="#4FC3F7"/><g class="wave" style="transform-origin:176px 172px"><rect x="176" y="165" width="40" height="14" rx="7" fill="#4FC3F7"/></g></g>`;
+document.querySelectorAll('#hero-robot,#guide-robot').forEach(s=>s.innerHTML=robot);
+// Стеження поглядом за курсором
+addEventListener('pointermove',e=>document.querySelectorAll('svg .eye').forEach(g=>{
+ const r=g.getBoundingClientRect(),dx=e.clientX-(r.x+r.width/2),dy=e.clientY-(r.y+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(5,d/20);
+ g.querySelector('.pu').setAttribute('transform',`translate(${dx/d*k},${dy/d*k})`)}));
+// Гід: бульбашка і настрій
+let bt;function say(t,m){document.getElementById('bub').textContent=t;
+ const p=m==='sad'?'M105 139 Q120 128 135 139':'M105 133 Q120 145 135 133';
+ document.querySelectorAll('.mouth').forEach(x=>x.setAttribute('d',p));clearTimeout(bt);bt=setTimeout(()=>say('Питай, якщо щось незрозуміло!'),6000)}
+// ---------- Друкування, лічильники, прогрес, reveal ----------
+const title='Математична логіка в автоматизації виробництва',ty=document.getElementById('typed');let ti=0;
+(function tp(){ty.textContent=title.slice(0,++ti);if(ti<title.length)setTimeout(tp,matchMedia('(prefers-reduced-motion:reduce)').matches?0:45)})();
+document.querySelectorAll('[data-n]').forEach(el=>{let n=0,max=+el.dataset.n;const i=setInterval(()=>{el.textContent=++n;if(n>=max)clearInterval(i)},120)});
+addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('prog').style.width=100*h.scrollTop/(h.scrollHeight-h.clientHeight)+'%'});
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.15});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,dark=getComputedStyle(r).getPropertyValue('--tx').trim()==='#fff';r.dataset.theme=dark?'light':'dark'};
+// ---------- Парсер логічних виразів ----------
+// Пріоритет: ¬ → ∧ → ⊕ → ∨ → → → ↔ ; підтримуються також & | ! ^ -> <->
+function compile(src,vars){
+ const s=src.replace(/<->|<=>|==/g,'↔').replace(/->|=>/g,'→').replace(/&&?/g,'∧').replace(/\|\|?/g,'∨').replace(/\^/g,'⊕').replace(/!/g,'¬').replace(/\bAND\b/gi,'∧').replace(/\bOR\b/gi,'∨').replace(/\bXOR\b/gi,'⊕').replace(/\bNOT\b/gi,'¬');
+ const T=s.match(/[\p{L}_][\p{L}\p{N}_]*|[()¬∧∨⊕→↔01]|\S/gu)||[];let p=0,iff;
+ const F={'∧':(a,b)=>a&b,'⊕':(a,b)=>a^b,'∨':(a,b)=>a|b,'↔':(a,b)=>+(a===b)};
+ const bin=(ops,nx)=>()=>{let l=nx();while(ops.includes(T[p])){const o=T[p++],r=nx(),a=l;l=e=>F[o](a(e),r(e))}return l};
+ const atom=()=>{const t=T[p++];if(t==='('){const x=iff();if(T[p++]!==')')throw new Error('Бракує закривної дужки )');return x}
+  if(t==='0'||t==='1'){const v=+t;return()=>v}if(t&&vars.includes(t))return e=>e[t];
+  throw new Error(t?'Невідомий символ або назва: '+t:'Вираз неповний')};
+ const not=()=>{if(T[p]==='¬'){p++;const x=not();return e=>+!x(e)}return atom()};
+ const and=bin(['∧'],not),xor=bin(['⊕'],and),or=bin(['∨'],xor);
+ const imp=()=>{const l=or();if(T[p]==='→'){p++;const r=imp();return e=>+(!l(e)||!!r(e))}return l};
+ iff=bin(['↔'],imp);
+ const ast=iff();if(p<T.length)throw new Error('Зайвий символ: '+T[p]);
+ return(...x)=>{const e={};vars.forEach((v,i)=>e[v]=x[i]);return ast(e)}}
+// ---------- Булеві операції ----------
+const V={a:0,b:0},ops=[['¬A (НЕ)',(a)=>!a],['A ∧ B (І)',(a,b)=>a&b],['A ∨ B (АБО)',(a,b)=>a|b],['A ⊕ B (виключне АБО)',(a,b)=>a^b],['¬(A ∧ B) (І-НЕ)',(a,b)=>!(a&b)],['¬(A ∨ B) (АБО-НЕ)',(a,b)=>!(a|b)],['A → B (імплікація)',(a,b)=>!a|b],['A ↔ B (еквівалентність)',(a,b)=>a===b]];
+function drawOps(){document.getElementById('ops').innerHTML=ops.map(([n,f])=>{const r=+!!f(V.a,V.b);return `<span class="mono">${n}</span> <span class="led ${r?'on':''}">${r}</span> `}).join(' ')}
+document.querySelectorAll('.tog[data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v;V[k]^=1;b.textContent=V[k];b.classList.toggle('on',!!V[k]);b.setAttribute('aria-pressed',!!V[k]);drawOps()});drawOps();
+// ---------- Таблиця істинності та СДНФ ----------
+function gen(){
+ const src=document.getElementById('fx').value,all=['a','b','c','d'];
+ const used=all.filter(v=>new RegExp('\\b'+v+'\\b').test(src)),tt=document.getElementById('tt'),sd=document.getElementById('sdnf');
+ try{const f=compile(src,used),n=used.length||1,rows=[],terms=[];
+  if(!used.length)throw new Error('Додай змінні a–d');
+  for(let i=0;i<1<<n;i++){const vals=used.map((_,j)=>(i>>(n-1-j))&1),r=f(...vals);
+   rows.push(`<tr>${vals.map(v=>`<td>${v}</td>`).join('')}<td class="${r?'t':'f'}">${r}</td></tr>`);
+   if(r)terms.push('('+used.map((u,j)=>vals[j]?u:'¬'+u).join('∧')+')')}
+  tt.innerHTML=`<table><tr>${used.map(u=>`<th>${u}</th>`).join('')}<th>F</th></tr>${rows.join('')}</table>`;
+  sd.textContent='СДНФ: '+(terms.join(' ∨ ')||'0 (тотожно хиба)');
+  say(terms.length===1<<n?'Формула тотожно істинна — це закон логіки!':'Таблиця готова.');
+ }catch(e){tt.textContent='⚠ '+e.message;sd.textContent=''}}
+document.getElementById('gen').onclick=gen;gen();
+// ---------- Міні-завод: завдання ----------
+const tasks=[
+ {t:'Завдання 1: Запуск',d:'Двигун працює, коли натиснуто Старт, деталь є і немає аварії.',v:['Старт','Деталь','Аварія'],f:(s,p,e)=>s&p&!e,hint:'Старт ∧ Деталь ∧ ¬Аварія'},
+ {t:'Завдання 2: Блокування',d:'Двигун працює при Старт АБО Авто, але ніколи при аварії або заклинюванні.',v:['Старт','Авто','Аварія','Заклин'],f:(s,a,e,j)=>(s|a)&!e&!j,hint:'(Старт ∨ Авто) ∧ ¬Аварія ∧ ¬Заклин'},
+ {t:'Завдання 3: Сортувальник',d:'Робот сортує, коли деталь є, вона або важка, або велика (але не обидва одразу), і немає аварії.',v:['Деталь','Важка','Велика','Аварія'],f:(p,h,b,e)=>p&(h^b)&!e,hint:'Деталь ∧ (Важка ⊕ Велика) ∧ ¬Аварія'}];
+let ti2=0,S={};
+function loadTask(){const T=tasks[ti2];S={};T.v.forEach(v=>S[v]=0);
+ document.getElementById('tt-title').textContent=T.t;document.getElementById('tt-desc').textContent=T.d;
+ document.getElementById('expr').value=T.v[0];
+ document.getElementById('insf').innerHTML=['¬','∧','∨','⊕','→','↔','(',')'].map(x=>`<button>${x}</button>`).join(' ')+' &nbsp;|&nbsp; '+T.v.map(v=>`<button>${v}</button>`).join(' ');
+ document.getElementById('res').textContent='';
+ document.getElementById('sws').innerHTML=T.v.map(v=>`<span class="sw">${v} <button class="tog" data-s="${v}" aria-pressed="false">0</button></span>`).join('');
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S[b.dataset.s]^=1;b.textContent=S[b.dataset.s];b.classList.toggle('on',!!S[b.dataset.s]);b.setAttribute('aria-pressed',!!S[b.dataset.s]);sim()});sim()}
+function sim(){const T=tasks[ti2];let r=0;
+ try{r=compile(document.getElementById('expr').value,T.v)(...T.v.map(v=>S[v]))}catch(e){document.getElementById('res').textContent='⚠ '+e.message}
+ const l=document.getElementById('mled2');l.textContent=r;l.classList.toggle('on',!!r);
+ document.getElementById('plantsvg').classList.toggle('run',!!r);
+ document.getElementById('state').textContent=S['Аварія']?'АВАРІЯ':r?'РОБОТА':'СТОП';
+ document.getElementById('state').setAttribute('fill',S['Аварія']?'#FF5252':'#B3E5FC');
+ document.getElementById('arm').style.transform=r?'rotate(25deg)':'rotate(0)';
+ const p=document.getElementById('part');p.style.transition='transform 2s linear';p.style.transform=r?'translate(300px,0)':'translate(0,0)'}
+document.getElementById('expr').oninput=sim;
+document.getElementById('chk').onclick=()=>{const T=tasks[ti2];let ok=true;
+ try{const f=compile(document.getElementById('expr').value,T.v);
+  for(let i=0;i<1<<T.v.length;i++){const x=T.v.map((_,j)=>(i>>j)&1);if(f(...x)!==+!!T.f(...x)){ok=false;break}}}catch(e){ok=false}
+ document.getElementById('res').textContent=ok?'✅ Вірно! Умова відповідає всім комбінаціям.':'❌ Є комбінація, де поведінка хибна. Підказка: '+T.hint;
+ say(ok?'Чудово! Лінія працює ідеально! 🎉':'Ой, лінія збоїть… спробуй ще.',ok?'':'sad')};
+document.getElementById('prevT').onclick=()=>{ti2=(ti2+2)%3;loadTask()};
+document.getElementById('nextT').onclick=()=>{ti2=(ti2+1)%3;loadTask()};loadTask();
+// ---------- Тест ----------
+const Q=[
+ ['Результат 1 І 0?',['0','1','Невизначено'],0,'Кон’юнкція дорівнює 1 лише коли обидва входи = 1.'],
+ ['Яка операція дає 1, коли входи РІЗНІ?',['AND','XOR','NOR'],1,'XOR (виключне АБО) — 1 при різних значеннях.'],
+ ['НЕ(A АБО B) за де Морганом дорівнює…',['НЕ A АБО НЕ B','НЕ A І НЕ B','A І B'],1,'Заперечення АБО = І заперечень.'],
+ ['Аварійна зупинка (E-Stop) у логіці двигуна входить як…',['НЕ Estop у кон’юнкції','Estop через АБО','Не впливає'],0,'Двигун дозволений лише коли аварії немає.'],
+ ['Істина чи хиба: A → B хибна лише при A=1, B=0.',['Істина','Хиба'],0,'Імплікація хибна тільки коли з істини «слідує» хиба.'],
+ ['Скільки рядків у таблиці істинності для 4 змінних?',['8','16','4'],1,'2⁴ = 16.'],
+ ['Мова ПЛК з контактами та котушками?',['Ladder (LD)','Python','HTML'],0,'LD — релейно-контактні схеми (IEC 61131-3).'],
+ ['Самоутримання в схемі — це…',['Контакт котушки, що шунтує кнопку «Старт»','Подвійна котушка','Таймер'],0,'Допоміжний контакт утримує ланцюг після відпускання кнопки.']];
+let qi=0,sc=0;
+function showQ(){const b=document.getElementById('qbox');
+ if(qi>=Q.length){const nm=prompt?'':'';b.innerHTML=`<h3>Результат: ${sc} з ${Q.length}</h3><p>Ім’я для сертифіката: <input type="text" id="nm" placeholder="Ваше ім’я" style="width:260px;font-family:Inter"> <button class="pri" id="mk">Створити сертифікат</button> <button id="rs">Спочатку</button></p>`;
+  document.getElementById('rs').onclick=()=>{qi=0;sc=0;showQ()};document.getElementById('mk').onclick=cert;say(sc>=6?'Ти молодець! 🏆':'Повтори матеріал і спробуй знову.',sc>=6?'':'sad');return}
+ const q=Q[qi];b.innerHTML=`<p>Питання ${qi+1}/${Q.length}</p><h3>${q[0]}</h3>`+q[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="ex"></p>';
+ b.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const ok=+o.dataset.i===q[2];if(ok)sc++;
+  b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('ok')});if(!ok)o.classList.add('no');
+  document.getElementById('ex').innerHTML=(ok?'✅ ':'❌ ')+q[3]+' <button class="pri" id="nx">Далі</button>';say(ok?'Так! 🎉':'Не засмучуйся, розбери пояснення.',ok?'':'sad');
+  document.getElementById('nx').onclick=()=>{qi++;showQ()}})}
+function cert(){const n=(document.getElementById('nm').value||'Студент').replace(/[<>&]/g,'');const c=document.getElementById('cert');c.style.display='block';
+ c.innerHTML=`<svg viewBox="0 0 600 340" style="width:100%"><rect x="8" y="8" width="584" height="324" rx="16" fill="#E3F4FF" stroke="#1565C0" stroke-width="6"/><circle cx="300" cy="70" r="26" fill="#2196F3"/><text x="300" y="78" text-anchor="middle" font-size="24" fill="#fff">★</text><text x="300" y="130" text-anchor="middle" font-size="28" font-family="Exo 2,sans-serif" fill="#0A1F44" font-weight="700">СЕРТИФІКАТ</text><text x="300" y="170" text-anchor="middle" font-size="16" fill="#0A1F44">підтверджує, що</text><text x="300" y="215" text-anchor="middle" font-size="32" fill="#1565C0" font-weight="700">${n}</text><text x="300" y="255" text-anchor="middle" font-size="15" fill="#0A1F44">пройшов курс «Математична логіка в автоматизації виробництва»</text><text x="300" y="290" text-anchor="middle" font-size="16" fill="#0A1F44">Результат: ${sc} з ${Q.length}</text></svg>`;c.scrollIntoView({behavior:'smooth'})}
+showQ();
+/* Стара версія карти Карно (a, b, c, d) вимкнена; нова нижче.
+const K=[0,0,0,1,0,0,0,1,0,0,0,1,1,1,1,1],GR=[0,1,3,2],NM=['a','b','c','d'],CO=['#00E5FF','#FFD54F','#FF80AB','#B9F6CA','#B388FF','#FF9E80'],LB=['00','01','11','10'];
+function kmin(){const cs=[];
+ for(let mk=0;mk<16;mk++)for(let v=0;v<16;v++){if(v&~mk)continue;const ms=[];for(let m=0;m<16;m++)if((m&mk)===v)ms.push(m);if(ms.every(m=>K[m]))cs.push({mk,v,ms})}
+ const pr=cs.filter(c=>!cs.some(d=>d.mk!==c.mk&&(d.mk&c.mk)===d.mk&&(c.v&d.mk)===d.v)),mt=[...Array(16).keys()].filter(m=>K[m]),cov=new Set(),sel=[];
+ const add=c=>{if(!sel.includes(c)){sel.push(c);c.ms.forEach(m=>cov.add(m))}};
+ mt.forEach(m=>{const c=pr.filter(p=>p.ms.includes(m));if(c.length===1)add(c[0])});
+ while(mt.some(m=>!cov.has(m))){let b=null,bn=0;pr.forEach(p=>{const n=p.ms.filter(m=>!cov.has(m)).length;if(n>bn){bn=n;b=p}});add(b)}
+ return sel}
+const term=c=>NM.map((n,i)=>{const bt=3-i;return (c.mk>>bt&1)?((c.v>>bt&1)?n:'¬'+n):''}).filter(Boolean).join(' ∧ ')||'1';
+function kdraw(){const sel=kmin();let h='<span>ab\\cd</span>'+LB.map(l=>`<b>${l}</b>`).join('');
+ for(let r=0;r<4;r++){h+=`<b>${LB[r]}</b>`;for(let c=0;c<4;c++){const m=(GR[r]<<2)|GR[c],sh=sel.map((g,i)=>g.ms.includes(m)?`inset 0 0 0 ${2+3*i}px ${CO[i%6]}`:'').filter(Boolean).join(',');
+  h+=`<button class="kc" data-m="${m}" aria-label="Клітинка ${m}, значення ${K[m]}" style="background:${K[m]?'rgba(0,230,118,.3)':'transparent'};box-shadow:${sh||'none'}">${K[m]}</button>`}}
+ document.getElementById('kgrid').innerHTML=h;
+ document.getElementById('kres').textContent='F = '+(sel.length?sel.map(term).join(' ∨ '):'0');
+ document.getElementById('kleg').innerHTML=sel.map((g,i)=>`<span class="led" style="background:${CO[i%6]};color:#04183a">${term(g)}</span>`).join('')}
+document.getElementById('kgrid').onclick=e=>{const b=e.target.closest('.kc');if(!b)return;K[+b.dataset.m]^=1;kdraw();say('Групи оновлено!')};
+document.getElementById('kclr').onclick=()=>{K.fill(0);kdraw()};document.getElementById('kall').onclick=()=>{K.fill(1);kdraw()};
+document.getElementById('kex').onclick=()=>{K.forEach((_,i)=>K[i]=+(i>=12||(i&3)===3));kdraw()};kdraw();
+*/
+// ---------- Карта Карно (2–4 змінні: p, q, r, w) ----------
+const K=Array(16).fill(0),NM=['p','q','r','w'],CO=['#00E5FF','#FFD54F','#FF80AB','#B9F6CA','#B388FF','#FF9E80'];let KN=4;
+const GRY=b=>b===1?[0,1]:[0,1,3,2];
+const lit=(m,o,b)=>NM.slice(o,o+b).map((x,i)=>(m>>(b-1-i)&1)?x:'¬'+x).join('');
+function kmin(){const N=1<<KN,cs=[];
+ for(let mk=0;mk<N;mk++)for(let v=0;v<N;v++){if(v&~mk)continue;const ms=[];for(let m=0;m<N;m++)if((m&mk)===v)ms.push(m);if(ms.every(m=>K[m]))cs.push({mk,v,ms})}
+ const pr=cs.filter(c=>!cs.some(d=>d.mk!==c.mk&&(d.mk&c.mk)===d.mk&&(c.v&d.mk)===d.v)),mt=[...Array(N).keys()].filter(m=>K[m]),cov=new Set(),sel=[];
+ const add=c=>{if(!sel.includes(c)){sel.push(c);c.ms.forEach(m=>cov.add(m))}};
+ mt.forEach(m=>{const c=pr.filter(p=>p.ms.includes(m));if(c.length===1)add(c[0])});
+ while(mt.some(m=>!cov.has(m))){let b=null,bn=0;pr.forEach(p=>{const n=p.ms.filter(m=>!cov.has(m)).length;if(n>bn){bn=n;b=p}});add(b)}
+ return sel}
+const term=c=>NM.slice(0,KN).map((n,i)=>{const bt=KN-1-i;return (c.mk>>bt&1)?((c.v>>bt&1)?n:'¬'+n):''}).filter(Boolean).join(' ∧ ')||'1';
+function kdraw(){const rb=KN>>1,cb=KN-rb,R=GRY(rb),C=GRY(cb),sel=kmin(),g=document.getElementById('kgrid');
+ g.style.gridTemplateColumns='auto repeat('+C.length+',76px)';
+ let h='<span style="font-size:12px">'+NM.slice(0,rb).join('')+' / '+NM.slice(rb,KN).join('')+'</span>'+C.map(c=>`<b>${lit(c,rb,cb)}</b>`).join('');
+ R.forEach(r=>{h+=`<b>${lit(r,0,rb)}</b>`;C.forEach(c=>{const m=(r<<cb)|c,sh=sel.map((x,i)=>x.ms.includes(m)?`inset 0 0 0 ${2+3*i}px ${CO[i%6]}`:'').filter(Boolean).join(',');
+  h+=`<button class="kc" data-m="${m}" aria-label="${lit(m,0,KN)}: ${K[m]?'1':'0'}" style="font-size:13px;opacity:${K[m]?1:.55};background:${K[m]?'rgba(0,230,118,.3)':'transparent'};box-shadow:${sh||'none'}">${lit(m,0,KN)}</button>`})});
+ g.innerHTML=h;
+ document.getElementById('kres').textContent='F = '+(sel.length?sel.map(term).join(' ∨ '):'0');
+ document.getElementById('kleg').innerHTML=sel.map((x,i)=>`<span class="led" style="background:${CO[i%6]};color:#04183a">${term(x)}</span>`).join('')}
+const kex=()=>{K.fill(0);for(let m=0;m<1<<KN;m++)K[m]=+((m>>(KN-2)===3)||((m&3)===3));kdraw()};
+document.getElementById('kgrid').onclick=e=>{const b=e.target.closest('.kc');if(!b)return;K[+b.dataset.m]^=1;kdraw();say('Групи оновлено!')};
+document.getElementById('kclr').onclick=()=>{K.fill(0);kdraw()};document.getElementById('kall').onclick=()=>{K.fill(1);kdraw()};
+document.getElementById('kex').onclick=kex;document.getElementById('kn').onchange=e=>{KN=+e.target.value;kex()};kex();
+// ---------- Конструктор схем ----------
+const GT={'∧':(a,b)=>a&b,'∨':(a,b)=>a|b,'¬':a=>+!a,'⊕':(a,b)=>a^b,'І-НЕ':(a,b)=>+!(a&b),'АБО-НЕ':(a,b)=>+!(a|b)},CI={A:0,B:0,C:0};
+let GS=[{t:'∧',a:'A',b:'B'},{t:'∨',a:'G1',b:'C'}];
+function crun(inp){const v={...inp};GS.forEach((g,i)=>v['G'+(i+1)]=+GT[g.t](v[g.a],g.t==='¬'?0:v[g.b]));return v}
+function cdraw(){const v=crun(CI),pos={A:[30,30],B:[30,80],C:[30,130]},dep={A:0,B:0,C:0},cnt={};let s='',md=1,mh=150;
+ GS.forEach((g,i)=>{const id='G'+(i+1),d=1+Math.max(dep[g.a],g.t==='¬'?0:dep[g.b]);dep[id]=d;cnt[d]=cnt[d]||0;pos[id]=[40+d*120,20+cnt[d]*60];cnt[d]++;md=Math.max(md,d);mh=Math.max(mh,40+cnt[d]*60)});
+ GS.forEach((g,i)=>{const id='G'+(i+1),[x,y]=pos[id],ins=g.t==='¬'?[g.a]:[g.a,g.b];
+  ins.forEach((src,k)=>{const [sx,sy]=pos[src],G=src[0]==='G',x1=sx+(G?60:14),y1=sy+(G?17:0),y2=y+(ins.length===1?17:8+k*18),on=v[src];
+   s+=`<path d="M${x1} ${y1} C${x1+40} ${y1},${x-40} ${y2},${x} ${y2}" fill="none" stroke="${on?'#00E676':'#6a86a8'}" stroke-width="3" class="${on?'pw':''}"/>`})});
+ ['A','B','C'].forEach(n=>{const [x,y]=pos[n];s+=`<circle cx="${x}" cy="${y}" r="14" fill="${v[n]?'#00E676':'#FF5252'}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-weight="700" fill="#04183a">${n}</text>`});
+ GS.forEach((g,i)=>{const id='G'+(i+1),[x,y]=pos[id];s+=`<rect x="${x}" y="${y}" width="60" height="34" rx="7" fill="#0A1F44" stroke="${v[id]?'#00E676':'#FF5252'}" stroke-width="3"/><text x="${x+30}" y="${y+21}" text-anchor="middle" font-size="12" fill="#fff">${id} ${g.t}</text>`});
+ const sv=document.getElementById('csvg');sv.setAttribute('viewBox',`0 0 ${60+(md+1)*120} ${mh}`);sv.innerHTML=s;
+ const y=v['G'+GS.length],ly=document.getElementById('cy');ly.textContent=y;ly.classList.toggle('on',!!y);
+ document.querySelectorAll('[data-c]').forEach(b=>{b.textContent=CI[b.dataset.c];b.classList.toggle('on',!!CI[b.dataset.c])});
+ document.getElementById('crows').innerHTML=GS.map((g,i)=>{const so=['A','B','C',...GS.slice(0,i).map((_,j)=>'G'+(j+1))],sel=(k,val)=>`<select data-i="${i}" data-k="${k}" aria-label="${k}">${so.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select>`;
+  return `<div style="margin:4px 0">G${i+1} = <select data-i="${i}" data-k="t">${Object.keys(GT).map(t=>`<option ${t===g.t?'selected':''}>${t}</option>`).join('')}</select> вхід 1 ${sel('a',g.a)} ${g.t==='¬'?'':'вхід 2 '+sel('b',g.b)}</div>`}).join('');
+ let t='<table><tr><th>A</th><th>B</th><th>C</th><th>Вихід</th></tr>';for(let m=0;m<8;m++){const o=crun({A:m>>2&1,B:m>>1&1,C:m&1})['G'+GS.length];t+=`<tr><td>${m>>2&1}</td><td>${m>>1&1}</td><td>${m&1}</td><td class="${o?'t':'f'}">${o}</td></tr>`}
+ document.getElementById('ctab').innerHTML=t+'</table>'}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{CI[b.dataset.c]^=1;cdraw()});
+document.getElementById('crows').onchange=e=>{const t=e.target;GS[+t.dataset.i][t.dataset.k]=t.value;cdraw()};
+document.getElementById('cadd').onclick=()=>{if(GS.length<8)GS.push({t:'∧',a:'A',b:'B'});cdraw();say('Вентиль додано. З’єднай його входи!')};
+document.getElementById('cdel').onclick=()=>{if(GS.length>1)GS.pop();cdraw()};cdraw();
+// ---------- Ladder-симулятор ----------
+const L={ps:0,stop:0,al:0,self:1,block:1,M:0};
+const lw=(x1,y1,x2,y2,on)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?'#00E676':'#6a86a8'}" stroke-width="4"/>`;
+const lc=(x,y,n,nc,on)=>{const c=on?'#00E676':'#B3E5FC';return `<line x1="${x}" y1="${y-14}" x2="${x}" y2="${y+14}" stroke="${c}" stroke-width="4"/><line x1="${x+30}" y1="${y-14}" x2="${x+30}" y2="${y+14}" stroke="${c}" stroke-width="4"/>${nc?`<line x1="${x-4}" y1="${y+12}" x2="${x+34}" y2="${y-12}" stroke="#FF5252" stroke-width="2"/>`:''}<text x="${x+15}" y="${y+32}" text-anchor="middle" font-size="12" fill="currentColor">${n}</text>`};
+function scan(){const p1=L.ps,p2=L.self&&L.M,j=p1||p2,a=j&&!L.stop,b=a&&!(L.block&&L.al);L.M=+!!b;
+ let s=lw(20,20,20,130,1)+lw(580,20,580,130,1)+lw(20,50,70,50,1)+lc(70,50,'Старт',0,p1)+lw(100,50,170,50,p1)+lw(45,50,45,110,1)+lw(45,110,70,110,1);
+ s+=L.self?lc(70,110,'Двигун',0,p2)+lw(100,110,170,110,p2):`<text x="110" y="115" font-size="11" fill="currentColor" opacity=".6">(без самоутримання)</text>`;
+ s+=lw(170,50,170,110,j)+lw(170,50,200,50,j)+lc(200,50,'Стоп',1,!L.stop)+lw(230,50,L.block?290:500,50,a);
+ s+=L.block?lc(290,50,'Аварія',1,!L.al)+lw(320,50,500,50,b):'';
+ s+=`<circle cx="520" cy="50" r="18" fill="${b?'#00E676':'none'}" stroke="${b?'#00E676':'#B3E5FC'}" stroke-width="4"/><text x="520" y="92" text-anchor="middle" font-size="12" fill="currentColor">Двигун</text>`+lw(538,50,580,50,b);
+ document.getElementById('lad').innerHTML=s;const m=document.getElementById('lm');m.textContent=L.M?'УВІМК':'ВИМК';m.classList.toggle('on',!!L.M)}
+const ls=document.getElementById('lstart');
+['pointerdown','keydown'].forEach(ev=>ls.addEventListener(ev,e=>{if(ev==='keydown'&&(e.repeat||!(e.key===' '||e.key==='Enter')))return;L.ps=1;scan()}));
+['pointerup','pointerleave','pointercancel','keyup','blur'].forEach(ev=>ls.addEventListener(ev,()=>{L.ps=0;scan()}));
+[['lstop','stop','Стоп'],['lal','al','Аварія']].forEach(([id,k,n])=>{const b=document.getElementById(id);b.onclick=()=>{L[k]^=1;b.textContent=n+': '+L[k];b.classList.toggle('on',!!L[k]);scan()}});
+document.getElementById('lself').onchange=e=>{L.self=+e.target.checked;scan()};document.getElementById('lblk').onchange=e=>{L.block=+e.target.checked;scan()};scan();
+// Кнопки вставки символів і назв датчиків у поле вводу
+document.addEventListener('click',e=>{const b=e.target.closest('.ins button');if(!b)return;const i=document.getElementById(b.parentNode.dataset.for),t=b.textContent,s=i.selectionStart==null?i.value.length:i.selectionStart,en=i.selectionEnd==null?s:i.selectionEnd;i.value=i.value.slice(0,s)+t+i.value.slice(en);i.focus();i.selectionStart=i.selectionEnd=s+t.length;i.dispatchEvent(new Event('input'))});
+// ---------- Глосарій ----------
+const G=[['Булева алгебра','Алгебра двозначних змінних 0 і 1.'],['ПЛК','Програмований логічний контролер — промисловий комп’ютер керування.'],['Вентиль','Елемент, що реалізує логічну операцію.'],['Таблиця істинності','Перелік значень функції для всіх комбінацій входів.'],['СДНФ','Досконала диз’юнктивна нормальна форма.'],['Ladder (LD)','Мова релейно-контактних схем.'],['Самоутримання','Утримання ланцюга власним контактом.'],['E-Stop','Аварійна зупинка.'],['Імплікація','A → B, хибна лише при A=1, B=0.'],['XOR','Виключне АБО.'],['Скінченний автомат','Модель із станами та переходами за подіями.'],['SIL','Рівень безпечної цілісності функції безпеки.']];
+function gl(){const q=document.getElementById('gs').value.toLowerCase();document.getElementById('gl').innerHTML=G.filter(g=>(g[0]+g[1]).toLowerCase().includes(q)).map(g=>`<div class="card"><b>${g[0]}</b><br>${g[1]}</div>`).join('')}
+document.getElementById('gs').oninput=gl;gl();
+// Хвиля руки гіда
+setInterval(()=>{document.querySelectorAll('.wave').forEach(w=>w.animate([{transform:'rotate(0)'},{transform:'rotate(-30deg)'},{transform:'rotate(0)'}],{duration:900}))},5000);
+</script>
+</body>
+</html>
